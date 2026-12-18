@@ -112,7 +112,41 @@ nav.tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1}
 .row .d{display:none}
 table{font-size:13px}
 th,td{padding:6px 4px}}
-</style></head><body>
+</style>
+<style id="vicson-formal-theme">
+/* VICSON · tema institucional neutro. Solo estilos; no modifica datos ni procesos. */
+:root{color-scheme:light;--bg:#F3F5F6;--card:#FFFFFF;--ink:#26343B;--mute:#718087;--line:#DDE3E6;--in:#527866;--out:#9A6662;--ice:#E9EEF0;--acc:#193642;--acct:#FFFFFF}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#F3F5F6;--card:#FFFFFF;--ink:#26343B;--mute:#718087;--line:#DDE3E6;--in:#527866;--out:#9A6662;--ice:#E9EEF0;--acc:#193642;--acct:#FFFFFF}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:Inter,Arial,sans-serif}
+header.top{background:#193642;color:#fff;box-shadow:0 2px 10px rgba(20,40,48,.08)}
+.brand{letter-spacing:.015em}
+nav.tabs a{border-radius:8px;transition:background .15s ease,opacity .15s ease}
+nav.tabs a.on{background:rgba(255,255,255,.14)}
+.panel,.fig,.sheet{background:#fff;border-color:#DDE3E6;box-shadow:0 2px 9px rgba(28,47,55,.035)}
+.fig.hero{background:#193642;color:#fff;border-color:#193642}
+.btn{border-color:#D5DDE0;background:#fff;color:#26343B}
+.btn.pri{background:#193642;color:#fff;border-color:#193642}
+.btn.in{background:#527866;color:#fff;border-color:#527866}
+.btn.out{background:#9A6662;color:#fff;border-color:#9A6662}
+.chip.on{background:#193642;color:#fff;border-color:#193642}
+.iconbtn{background:#fff;border-color:#D5DDE0}
+input,select,textarea{accent-color:#527866}
+.f input,.f select,.f textarea{background:#FAFBFB;border-color:#D5DDE0;color:#26343B}
+.banner{background:#F3EFE7;border-color:#D8CBB4;color:#574C3D}
+.banner a,.lnk{color:#456A58}
+.tag.warn{background:#F2E8E6;color:#8D5B56}
+.tag.ok{background:#E8F0EB;color:#527866}
+.pcp{border:1px solid #D8CBB4}.pcp h2{color:#765D48}
+.row:hover{background:#F5F7F7}
+.btn:focus-visible,.iconbtn:focus-visible,nav a:focus-visible,.dz:focus-visible{outline:2px solid #8A9B9F;outline-offset:2px}
+.pos{color:#527866}.neg{color:#9A6662}
+.ov{background:rgba(18,35,42,.48)}
+.sheet{box-shadow:0 14px 44px rgba(18,35,42,.16)}
+.toast{background:#193642}
+@media(max-width:700px){nav.tabs{background:#193642;color:#fff;box-shadow:0 -2px 12px rgba(20,40,48,.10)}nav.tabs a.on{background:rgba(255,255,255,.16)}}
+</style>
+</head><body>
 
 <header class="top"><div class="wrap topin">
 <div class="brand" id="brand">VICSON <small>Libro de la copropiedad</small></div>

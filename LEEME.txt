@@ -1,0 +1,20 @@
+VICSON – VERSION CON DISEÑO FORMAL
+
+Contenido:
+- index.html: versión con paleta neutra y presentación formal.
+- vb.js: conexión/autenticación conservada; solo se armonizaron los colores de la pantalla de acceso.
+- config.js: configuración actual de Supabase, conservada.
+
+CÓMO PUBLICAR:
+1. Descarga y descomprime este ZIP.
+2. En GitHub abre el repositorio vicson.
+3. Antes de reemplazar archivos, descarga una copia de los actuales como respaldo.
+4. En el repositorio, reemplaza index.html, vb.js y config.js por los de esta carpeta.
+5. Confirma con Commit changes.
+6. Espera a que GitHub Pages termine el despliegue y recarga la web con Ctrl+F5.
+
+IMPORTANTE:
+- No se modificó la estructura de Supabase, las tablas, los usuarios, los permisos RLS ni los datos.
+- No vuelvas a ejecutar los SQL de creación ni restaures el ZIP de datos por este cambio visual.
+- config.js contiene la URL y la llave PUBLICABLE de Supabase que ya estaba configurada. Nunca incluyas una llave secret o service_role en GitHub.
+- El rediseño no agrega funciones que no existan en el código original. Para incorporar nuevas reglas o módulos hay que implementarlos y probarlos por separado.
