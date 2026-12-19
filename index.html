@@ -193,6 +193,15 @@ th,td{padding:6px 4px}}
 .cfigs div.h{background:var(--ice)}
 .cfigs span{display:block;font-size:12px;color:var(--mute)}.cfigs b{font:700 16px "Space Grotesk",sans-serif;white-space:nowrap}
 @media(max-width:520px){.cfigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vmes{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;margin:2px 0 10px}
+.vmes b{text-align:center;font:700 clamp(20px,5vw,24px) "Space Grotesk",sans-serif}
+.vmes .iconbtn{width:48px;height:48px;font-size:24px;border-radius:14px}.vmes .iconbtn:disabled{opacity:.3}
+.vres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.vres span{display:block;font-size:12.5px;color:var(--mute)}.vres b{font:700 17px "Space Grotesk",sans-serif;white-space:nowrap}
+.vbar{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--out) 22%,transparent);overflow:hidden}.vbar i{display:block;height:100%;background:var(--in);border-radius:4px}
+.vst{text-align:right;font-weight:700;font-size:15px;white-space:nowrap;color:var(--mute)}
+.vst.ok{color:var(--in)}.vst.no{color:var(--out);font-size:12.5px;font-weight:600}.vst.no b{display:block;font:700 16px "Space Grotesk",sans-serif}
+.prow .s b{font-weight:600;color:var(--ink);white-space:nowrap}.prow .s b.pos{color:var(--in)}
 .regact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
 .cmv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .cmv small{display:block;color:var(--mute);font-size:12.5px}
@@ -202,6 +211,7 @@ th,td{padding:6px 4px}}
 .msg{width:100%;min-height:170px;font-size:15px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);resize:vertical}
 .rep h2{font-size:18px}
 .rep .lead{font-size:16px;max-width:70ch}
+[hidden]{display:none!important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .figs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
 .fig{padding:9px 12px;border-radius:12px}
@@ -613,8 +623,8 @@ function openOwner(key,view,o2){
     <button type="button" class="btn big" style="width:100%" data-pdf="${tono==='formal'?'carta':'estado'}">${tono==='formal'?'Descargar carta de cobro y estado de cuenta (PDF)':'Descargar estado de cuenta (PDF)'}</button>
     <p class="note" style="margin-top:10px">Copia el mensaje y pégalo en el chat del propietario, o toca “Abrir WhatsApp” y elige su contacto. El PDF lo puedes adjuntar en el mismo chat.</p>`;
   }else if(view==='pago'){
-    body=`<form id="rf" novalidate><div class="f big"><label for="rv">¿Cuánto pagó?</label><input id="rv" inputmode="numeric" autocomplete="off" value="${cop.format(a.saldo>0?a.saldo:(o.cuota||0))}"></div>
-    <div class="fgrid" style="margin-top:12px"><div class="f"><label for="rd">¿Qué día?</label><input id="rd" type="date" value="${hoy()}"></div>
+    body=`<form id="rf" novalidate><div class="f big"><label for="rv">¿Cuánto pagó?</label><input id="rv" inputmode="numeric" autocomplete="off" value="${cop.format(o2&&o2.valor!=null?o2.valor:(a.saldo>0?a.saldo:(o.cuota||0)))}"></div>
+    <div class="fgrid" style="margin-top:12px"><div class="f"><label for="rd">¿Qué día?</label><input id="rd" type="date" value="${(o2&&o2.fecha)||hoy()}" max="${hoy()}"></div>
     <div class="f"><span class="lb">¿Cómo pagó?</span><div class="seg"><button type="button" class="on" data-m="Transferencia">Transferencia</button><button type="button" data-m="Efectivo">Efectivo</button></div></div>
     ${o.units.length>1?'<div class="f full"><label for="ru">Apartamento</label><select id="ru">'+o.units.map(u=>'<option value="'+esc(u.id)+'">Apto '+esc(u.codigo)+(saldoU(u.id)>0?' · debe '+$$(saldoU(u.id)):'')+'</option>').join('')+'</select></div>':''}
     ${dzHTML('rdz','Comprobante (opcional)')}</div>
@@ -636,6 +646,7 @@ function openOwner(key,view,o2){
     SH.querySelector('[data-cp]').onclick=async e=>{try{await navigator.clipboard.writeText(ta.value);e.target.textContent='Copiado ✓';toast('Mensaje copiado. Pégalo en el chat del propietario.');once('Mensaje copiado')}catch(er){ta.focus();ta.select();toast('Selecciona el texto y cópialo con Ctrl+C')}};
     wa.addEventListener('click',()=>once('WhatsApp'));
     SH.querySelector('[data-pdf]').addEventListener('click',()=>once('PDF'));}
+  if(view==='pago'&&o2&&o2.mes){const r=mesDe(o,a,o2.mes);SH.querySelectorAll('.mchips,#rcub').forEach(e=>e.style.display='none');SH.querySelector('.bigsum').insertAdjacentHTML('afterend','<div class="vres" style="margin-top:8px"><div><span>Debía en '+MES[+o2.mes.slice(5)-1].toLowerCase()+'</span><b>'+$$(r.debia)+'</b></div><div><span>Ya pagó</span><b class="pos">'+$$(r.pago)+'</b></div><div><span>Falta del mes</span><b class="'+(r.falta>0?'neg':'')+'">'+$$(r.falta)+'</b></div></div>')}
   if(view==='pago'){let medio='Transferencia';const st=mountDZ(SH.querySelector('#rdz'),{keep:[],add:[]}),F=SH.querySelector('#rf'),err=SH.querySelector('#rerr'),rv=SH.querySelector('#rv');
     const prev=()=>{let v=num(rv.value);const ms=[];for(const k of a.pend){if(v<=0)break;const t=Math.min(v,k.rem);v-=t;ms.push((k.c.tipo==='saldo'?'saldo '+k.c.periodo.slice(0,4):k.c.tipo==='cuota'?mCorto(k.c.periodo):k.c.concepto)+(t<k.rem?' (abono)':''))}SH.querySelector('#rcub').textContent=ms.length?'Este pago cubre: '+ms.join(', ')+(v>0?' y deja '+$$(v)+' a favor':''):(v>0?'Queda como saldo a favor.':'')};
     rv.addEventListener('input',()=>{const n=num(rv.value);rv.value=n?cop.format(n):'';prev()});prev();
@@ -648,22 +659,36 @@ function openOwner(key,view,o2){
 }
 
 /* ---------- Vylma's screen ---------- */
+function regMes(){const cur=hoy().slice(0,7);return S.vm||(S.vm=cur)}
+function mesDe(o,a,m){const ids=new Set(o.units.map(u=>u.id));
+  const k=a.cargos.filter(x=>x.c.periodo===m),debia=sum(k,x=>x.c.valor);
+  const pag=a.pagos.filter(p=>(p.fecha||'').slice(0,7)===m),pago=sum(pag,p=>p.valor),falta=Math.max(0,debia-pago);
+  return{debia,falta,pago,pag,est:!debia?'na':falta<=0?'ok':falta<debia?'abono':'pend'}}
 function vRegistro(){
-  const deb=deudores(),c=cfg();
-  const top=deb.find(x=>{const u=ultimoCobro(x.o.key);return !u||diasDesde(u.fecha)>=15});
-  const hc=cajaHoy(),rm=resumenMes(hoy().slice(0,7));
-  return `<div class="reg"><button class="caja" data-act="cajaV"><span><span class="k">Dinero que debe haber en la cuenta hoy</span><b>${$$(hc)}</b></span><span class="go">›</span><span class="m">Este mes: entró <span class="pi">${$$(rm.ing)}</span> · salió <span class="po">${$$(rm.eg)}</span></span></button>
-  <div class="regact"><button class="btn out big" data-act="gastoV">Registrar pago a proveedor</button><button class="btn big" data-act="cajaV">Ver caja</button></div>
+  const m=regMes(),cur=hoy().slice(0,7),hc=cajaHoy(),rm=resumenMes(m);
+  const first=[...S.cargos.map(c=>c.periodo),...S.movs.map(x=>(x.fecha||'').slice(0,7)).filter(Boolean),cur].sort()[0];
+  const it=D().owners.map(o=>{const a=allocO(o.key);return{o,a,r:mesDe(o,a,m)}});
+  const tot=sum(it,x=>x.r.debia),fal=sum(it,x=>x.r.falta),pg=sum(it,x=>x.r.pago),pct=tot?Math.min(100,Math.round((tot-fal)/tot*100)):0;
+  const nF=it.filter(x=>x.r.est==='pend'||x.r.est==='abono').length,nP=it.filter(x=>x.r.est==='ok').length;
+  return `<div class="reg">
+  <div class="vmes"><button type="button" class="iconbtn" data-act="vmes" data-m="${addM(m,-1)}" ${m<=first?'disabled':''} aria-label="Mes anterior">‹</button><b>${mName(m)}</b><button type="button" class="iconbtn" data-act="vmes" data-m="${addM(m,1)}" ${m>=cur?'disabled':''} aria-label="Mes siguiente">›</button></div>
+  <div class="vres"><div><span>Debían</span><b>${$$(tot)}</b></div><div><span>Pagaron</span><b class="pos">${$$(tot-fal)}</b></div><div><span>Falta</span><b class="${fal>0?'neg':''}">${$$(fal)}</b></div><i class="vbar"><i style="width:${pct}%"></i></i></div>
+  ${!tot?'<p class="note" style="margin:-4px 0 10px">Las cuotas de '+mName(m).toLowerCase()+' todavía no están causadas.</p>':''}
   <div class="regq"><input id="regq" type="search" placeholder="Busca el propietario o el apartamento" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar propietario"></div>`+
-  (!D().owners.length?'<div class="hint">Aún no hay propietarios cargados.</div>':deb.length?`<div class="hint" title="Toca un propietario para registrar su pago o cobrarle"><b>Deben ${$$(sum(deb,x=>x.a.saldo))}</b>${top?' · hoy cóbrale a <b>'+esc(top.o.nombre)+'</b>':''}</div>`:'<div class="hint ok"><b>Todos al día</b></div>')+
-  subt('reg',[['deben','Deben',deb.length],['dia','Al día',D().owners.length-deb.length],['todos','Todos',D().owners.length]],'deben')+'<div id="reglist"></div></div>';
+  subt('reg',[['falta','Faltan',nF],['ok','Pagaron',nP],['todos','Todos',it.length]],'falta')+'<div id="reglist"></div>'+
+  `<button class="caja" data-act="cajaV" style="margin-top:14px"><span><span class="k">Dinero que debe haber en la cuenta hoy</span><b>${$$(hc)}</b></span><span class="go">›</span><span class="m">${MES[+m.slice(5)-1]}: entró <span class="pi">${$$(rm.ing)}</span> · salió <span class="po">${$$(rm.eg)}</span></span></button>
+  <div class="regact"><button class="btn out big" data-act="gastoV">Pago a proveedor</button><button class="btn big" data-act="cajaV">Ver caja</button></div></div>`;
 }
 function regList(){
-  const L=document.getElementById('reglist');if(!L)return;const q=strip(S.q);
-  const it=D().owners.filter(o=>!q||strip(o.nombre+' '+o.aptos).includes(q)).map(o=>({o,a:allocO(o.key)}));
-  const row=({o,a})=>{const l=a.pagos[a.pagos.length-1],uc=ultimoCobro(o.key);return `<button class="prow" data-act="regO" data-k="${esc(o.key)}"><span class="av">${esc(o.units.map(u=>u.codigo).join(' '))}</span><span><span class="t">${esc(o.nombre)}</span><div class="s">${a.saldo>0?esc(mesesTxt(a)):''}${a.saldo>0&&uc?' · cobrado '+fmtD(uc.fecha):''}${a.saldo<=0?(l?'Último pago '+$$(l.valor)+' el '+fmtD(l.fecha):'Sin pagos registrados'):''}</div></span><span class="st ${a.saldo>0?'neg':'pos'}">${a.saldo>0?$$(a.saldo):'Al día<small>'+$$(o.cuota)+'/mes</small>'}</span></button>`};
-  const fv=q?'todos':sv('reg','deben'),p=fv==='dia'?[]:it.filter(x=>x.a.saldo>0).sort((x,y)=>y.a.saldo-x.a.saldo),d=fv==='deben'?[]:it.filter(x=>x.a.saldo<=0);
-  L.innerHTML=!it.length?(D().owners.length?'<div class="empty"><b>No encontré a nadie con “'+esc(S.q)+'”</b>Prueba con otra parte del nombre o el número del apartamento.</div>':''):(p.length?(fv==='todos'?'<div class="sec">Deben</div>':'')+p.map(row).join(''):'')+(d.length?(fv==='todos'?'<div class="sec">Al día</div>':'')+d.map(row).join(''):'');
+  const L=document.getElementById('reglist');if(!L)return;const q=strip(S.q),m=regMes(),mc=MES[+m.slice(5)-1].slice(0,3).toLowerCase();
+  let it=D().owners.filter(o=>!q||strip(o.nombre+' '+o.aptos).includes(q)).map(o=>{const a=allocO(o.key);return{o,a,r:mesDe(o,a,m)}});
+  const fv=q?'todos':sv('reg','falta');
+  if(fv==='falta')it=it.filter(x=>x.r.est==='pend'||x.r.est==='abono');else if(fv==='ok')it=it.filter(x=>x.r.est==='ok');
+  it.sort((x,y)=>y.r.falta-x.r.falta||byCod(x.o.units[0],y.o.units[0]));
+  const row=({o,a,r})=>{const otra=a.saldo-r.falta;
+    const right=r.est==='ok'?'<span class="vst ok">✓ Pagado</span>':r.est==='na'?'<span class="vst">—</span>':'<span class="vst no">Falta<b>'+$$(r.falta)+'</b></span>';
+    return `<button class="prow" data-act="regM" data-k="${esc(o.key)}"><span class="av">${esc(o.units.map(u=>u.codigo).join(' '))}</span><span><span class="t">${esc(o.nombre)}</span><div class="s"><span style="white-space:nowrap">Debía <b>${$$(r.debia)}</b></span> · <span style="white-space:nowrap">pagó <b class="${r.pago?'pos':''}">${$$(r.pago)}</b></span>${otra>0?'<br><span class="neg">Deuda total '+$$(a.saldo)+'</span>':a.saldo<0?'<br><span class="pos">A favor '+$$(-a.saldo)+'</span>':''}</div></span>${right}</button>`};
+  L.innerHTML=it.length?it.map(row).join(''):q?'<div class="empty"><b>No encontré a nadie con “'+esc(S.q)+'”</b></div>':'<div class="empty"><b>'+(fv==='falta'?'Todos pagaron este mes 🎉':'Nadie todavía')+'</b></div>';
 }
 
 /* ---------- Vylma: payments to suppliers, cash ---------- */
@@ -893,7 +918,7 @@ async function dlInforme(fmt){const R=rep(S.mes),ta=document.getElementById('con
   try{const data=fmt==='pdf'?await pdfInforme(R):fmt==='docx'?await docxInforme(R):await xlsxInforme(R);await bajar(name+'.'+fmt,data)}catch(e){toast('No se pudo crear el informe: '+(e.message||e))}}
 
 /* ---------- events ---------- */
-const NOCLOSE=new Set(['respaldo','sub','more','paquete','pdfGeneral','causar','mes','irMes','filtro','dlInf','conclSave','conclAuto']);
+const NOCLOSE=new Set(['vmes','respaldo','sub','more','paquete','pdfGeneral','causar','mes','irMes','filtro','dlInf','conclSave','conclAuto']);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,k=b.dataset.k;
   if(!NOCLOSE.has(a))closeForm();
   if(a==='mes'){S.mes=addM(S.mes,+b.dataset.n);S.lim={};render()}
@@ -908,6 +933,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='cobrarO')openOwner(k,'cobro');
   else if(a==='verO'||a==='regO')openOwner(k);
   else if(a==='gastoV')openGasto();
+  else if(a==='vmes'){S.vm=b.dataset.m;render()}
+  else if(a==='regM'){const m=regMes(),o=ownerOf(k),r=o&&mesDe(o,allocO(k),m),cur=hoy().slice(0,7);openOwner(k,'pago',{fecha:m===cur?hoy():(m+'-10'<hoy()?m+'-10':hoy()),valor:r&&r.falta>0?r.falta:(o?o.cuota:0),mes:m})}
   else if(a==='cajaV')openCaja();
   else if(a==='pagarF'){const f=S.facturas.find(x=>x.id===id);formMov('egreso',null,{factura:id,valor:saldoF(f),concepto:f.concepto,proveedor:f.proveedor,categoria:CAT_E.includes(f.categoria)?f.categoria:CAT_E[0],fecha:hoy()})}
   else if(a==='nuevaF')formFactura();
