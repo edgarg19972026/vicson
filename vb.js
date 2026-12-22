@@ -14,12 +14,12 @@
   var sb = window.supabase.createClient(C.url, C.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
   /* ---------- inicio de sesión ---------- */
-  var css = '#vbLogin{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#06222e;padding:20px;font-family:Inter,system-ui,sans-serif}' +
-    '#vbLogin form{background:#fff;color:#06222e;border-radius:18px;padding:26px 22px;width:min(380px,100%);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
-    '#vbLogin h1{margin:0 0 4px;font:700 26px "Space Grotesk",system-ui,sans-serif}#vbLogin p{margin:0;color:#55707b;font-size:14px}' +
-    '#vbLogin label{font-size:13px;font-weight:600;color:#38525c}#vbLogin input{width:100%;font-size:16px;padding:12px;border:1px solid #c9dbe2;border-radius:10px;background:#f2f8fa;color:#06222e;box-sizing:border-box}' +
-    '#vbLogin button{font:600 16px Inter,system-ui,sans-serif;padding:13px;border:0;border-radius:12px;background:#e0186a;color:#fff;cursor:pointer}#vbLogin button[disabled]{opacity:.6}' +
-    '#vbLogin .lk{background:none;color:#0b6e8a;padding:4px;font-size:14px;text-decoration:underline}#vbLogin .er{color:#c4124f;font-size:14px;min-height:1em}' +
+  var css = '#vbLogin{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#13233f;padding:20px;font-family:Inter,system-ui,sans-serif}' +
+    '#vbLogin form{background:#fff;color:#111a2c;border-radius:16px;border-top:3px solid #a8844c;padding:26px 22px;width:min(380px,100%);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
+    '#vbLogin h1{margin:0 0 4px;font:800 24px Manrope,system-ui,sans-serif;letter-spacing:.06em}#vbLogin p{margin:0;color:#5c6779;font-size:14px}' +
+    '#vbLogin label{font-size:13px;font-weight:600;color:#3c4658}#vbLogin input{width:100%;font-size:16px;padding:12px;border:1px solid #dfe3ea;border-radius:10px;background:#f3f4f7;color:#111a2c;box-sizing:border-box}' +
+    '#vbLogin button{font:600 16px Inter,system-ui,sans-serif;padding:13px;border:0;border-radius:12px;background:#13233f;color:#fff;cursor:pointer}#vbLogin button[disabled]{opacity:.6}' +
+    '#vbLogin .lk{background:none;color:#13233f;padding:4px;font-size:14px;text-decoration:underline}#vbLogin .er{color:#b3263e;font-size:14px;min-height:1em}' +
     '#vbSalir{margin-left:8px;font:600 13px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}';
   function addCss() { if (!document.getElementById('vbCss')) { var st = document.createElement('style'); st.id = 'vbCss'; st.textContent = css; document.head.appendChild(st); } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -197,6 +197,12 @@
           if (cols[col]) { cols[col].rows.delete(id); emitir(col); }
         }
       };
+    },
+    crear: async function (col, id, data) {
+      await perfil();
+      var r = await sb.from('docs').upsert({ col: col, id: id, data: data }, { onConflict: 'col,id', ignoreDuplicates: true });
+      if (r.error) throw traducir(r.error);
+      if (cols[col] && !cols[col].rows.has(id)) { cols[col].rows.set(id, data); emitir(col); }
     },
     bulkSet: async function (rows) {
       await perfil();
