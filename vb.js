@@ -243,6 +243,41 @@
     }
   };
 
+  /* ---------- notificaciones al celular ---------- */
+  var VAPID = 'BG_tsYV943UFhsn39j1N_Jmv3fZOaXfzjPSmMVHVUO3RD8jqEjiiySZED9NrIVSvJWGDEp1gjg4lzm4SqKeugUg';
+  var swReg = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; }).catch(function (e) { console.warn('sw', e); });
+  function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  var esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  async function registro() { if (swReg) return swReg; return navigator.serviceWorker.ready; }
+  async function hashId(t) { var h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); return Array.from(h.slice(0, 16)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+  var push = {
+    estado: async function () {
+      if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) return esIOS && !instalada ? 'instalar' : 'no';
+      if (Notification.permission === 'denied') return 'bloqueado';
+      try { var r = await registro(), s = await r.pushManager.getSubscription(); if (s && Notification.permission === 'granted') { var id = await hashId(s.endpoint), q = await sb.from('docs').select('id').eq('col', 'push').eq('id', id).maybeSingle(); return q.data ? 'activo' : 'inactivo'; } } catch (e) {}
+      return 'inactivo';
+    },
+    activar: async function () {
+      var p = await perfil();
+      var per = await Notification.requestPermission();
+      if (per !== 'granted') throw new Error('no diste permiso para las notificaciones');
+      var r = await registro(), s = await r.pushManager.getSubscription();
+      if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      var id = await hashId(s.endpoint), u = (await sb.auth.getUser()).data.user;
+      await guardar('push', id, { sub: s.toJSON(), rol: p.rol, nombre: p.nombre || '', user: u.id, equipo: navigator.userAgent.slice(0, 120), creado: new Date().toISOString() });
+      await r.showNotification('VICSON', { body: 'Listo, aquí te avisaremos de los pagos y soportes pendientes.', icon: 'icon-192.png', tag: 'vicson-ok' });
+      return 'activo';
+    },
+    desactivar: async function () {
+      var r = await registro(), s = await r.pushManager.getSubscription(); if (!s) return;
+      var id = await hashId(s.endpoint); await s.unsubscribe();
+      await sb.from('docs').delete().eq('col', 'push').eq('id', id); if (cols.push) { cols.push.rows.delete(id); emitir('push'); }
+    },
+    ios: esIOS
+  };
+
   /* ---------- lo que usa el programa ---------- */
   window.VB = {
     supabase: sb,
@@ -257,7 +292,8 @@
       if (r.error) { if (w) w.close(); alert('No se pudo abrir el soporte: ' + r.error.message); return; }
       if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl;
     },
-    salir: function () { sb.auth.signOut(); }
+    salir: function () { sb.auth.signOut(); },
+    push: push
   };
 
   window.claude = {

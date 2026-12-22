@@ -212,6 +212,8 @@ th,td{padding:6px 4px}}
 .avmas summary{list-style:none;cursor:pointer;text-align:center;font-weight:600;font-size:13.5px;color:var(--mute);padding:8px;border-top:1px solid var(--line)}.avmas summary::-webkit-details-marker{display:none}.avmas[open] summary{display:none}
 .brand small{text-transform:none;letter-spacing:0}
 a.btn{color:inherit}
+.notif{display:flex;align-items:center;gap:12px;background:var(--ice);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.notif>span{flex:1}.notif b{display:block;font-size:14.5px}.notif span span{display:block;font-size:13px;color:var(--mute)}.notif span span b{display:inline;font-size:inherit;color:var(--ink)}
 .regact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
 .cmv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .cmv small{display:block;color:var(--mute);font-size:12.5px}
@@ -257,6 +259,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .repbar{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);padding-block:10px}
 </style>
 
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#13233f"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VICSON">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="vb.js"></script>
@@ -440,7 +443,7 @@ function vUnidades(){
   <div class="figs"><div class="fig"><span>Unidades</span><b>${us.length}</b></div><div class="fig"><span>Propietarios</span><b>${D().owners.length}</b></div><div class="fig"><span>Cuota mensual total</span><b>${$$(sum(us.filter(u=>u.activo!==false),u=>u.cuota))}</b></div><div class="fig"><span>Área total</span><b>${cop.format(sum(us,u=>+u.area||0))} m²</b></div></div>`+
   subt('uni',[['aptos','Apartamentos',us.length],['datos','Datos'],['fijos','Pagos fijos'],['pres','Presupuesto']],'aptos',1)+
   `<div class="grid2"><div class="panel mp${p==='aptos'?' on':''}">${us.length?us.map(u=>`<button class="row" data-act="editU" data-id="${esc(u.id)}"><span class="d" style="display:block;min-width:3em">${esc(u.codigo)}</span><span><span class="t">${esc(u.propietario||'Sin propietario')}</span>${u.activo===false?' <span class="tag">inactiva</span>':''}<div class="s">${esc([u.area?u.area+' m²':'',u.coeficiente?'coef. '+u.coeficiente:''].filter(Boolean).join(' · '))}</div></span><span class="v">${$$(u.cuota)}</span></button>`).join(''):'<div class="empty"><b>Agrega el primer apartamento</b></div>'}</div>
-  <div class="stack3"><div class="panel mp${p==='datos'?' on':''}"><h2>Copropiedad <button class="btn sm" data-act="editCfg">Editar</button></h2><div class="kv">${[['Nombre',c.nombre],['NIT',c.nit],['Dirección',c.direccion],['Ciudad',c.ciudad],['Administración',c.administrador],['Contador',c.contador],['Saldo inicial',$$(c.saldoInicial)+(c.fechaInicial?' · '+fmtD(c.fechaInicial):'')],['Plazo cartas',c.plazo+' días'],['Medios de pago',c.medios]].map(([k,v])=>`<span>${k}</span><b>${esc(v||'—')}</b>`).join('')}</div><div class="foot" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="respaldo" title="Descarga un .zip con todos los datos y soportes">Descargar respaldo</button><label class="btn sm" title="Carga un respaldo .zip descargado de este programa">Restaurar respaldo<input type="file" id="restzip" accept=".zip,application/zip" hidden></label></div></div>
+  <div class="stack3"><div class="panel mp${p==='datos'?' on':''}"><h2>Copropiedad <button class="btn sm" data-act="editCfg">Editar</button></h2><div class="kv">${[['Nombre',c.nombre],['NIT',c.nit],['Dirección',c.direccion],['Ciudad',c.ciudad],['Administración',c.administrador],['Contador',c.contador],['Saldo inicial',$$(c.saldoInicial)+(c.fechaInicial?' · '+fmtD(c.fechaInicial):'')],['Plazo cartas',c.plazo+' días'],['Medios de pago',c.medios]].map(([k,v])=>`<span>${k}</span><b>${esc(v||'—')}</b>`).join('')}</div>${notifHTML(true)}<div class="foot" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="respaldo" title="Descarga un .zip con todos los datos y soportes">Descargar respaldo</button><label class="btn sm" title="Carga un respaldo .zip descargado de este programa">Restaurar respaldo<input type="file" id="restzip" accept=".zip,application/zip" hidden></label></div></div>
   <div class="panel mp${p==='fijos'?' on':''}"><h2>Pagos fijos <button class="btn sm" data-act="nuevoFijo">+ Agregar</button></h2>${fijosCfg().items.map(it=>`<button class="row" data-act="editFijo" data-id="${esc(it.id)}"><span class="d">${esc(it.dia)}</span><span><span class="t">${esc(it.proveedor)}</span>${it.activo===false?' <span class="tag">inactivo</span>':''}<div class="s">${esc(it.concepto)} · ${esc((MODOS.find(m=>m[0]===it.modo)||['',''])[1])}</div></span><span class="v">${$$(it.valor)}</span></button>`).join('')}</div>
   <div class="panel mp${p==='pres'?' on':''}"><h2>Presupuesto ${P?esc(P.anio):''} <button class="btn sm" data-act="editPres">Editar</button></h2>${P?`<div class="kv"><span>Ingresos del año</span><b>${$$(sum(arr(P.ingresos)))}</b><span>Egresos del año</span><b>${$$(sum(arr(P.egresos)))}</b></div>`:'<p class="note">Sin presupuesto.</p>'}</div></div></div>`;
 }
@@ -704,6 +707,12 @@ function avisos(){
       if(!ok)out.push({t:'enviar',it,m,fecha:fFecha(it,m)})}}
   return out;
 }
+function notifHTML(admin){if(!window.VB||!VB.push)return '';
+  if(S.notif==null){S.notif='';VB.push.estado().then(e=>{S.notif=e;render()}).catch(()=>{S.notif='no'})}
+  const e=S.notif;if(!e||e==='no'||(e==='activo'&&!admin))return '';
+  const t=e==='activo'?'<b>Avisos al celular activos ✓</b><span>Te llega un resumen de pendientes cada mañana.</span>':e==='instalar'?'<b>Recibe los avisos en tu iPhone</b><span>Toca <b>Compartir</b> ⬆︎ y luego <b>Agregar a inicio</b>. Abre VICSON desde ese ícono y aquí te aparecerá el botón para activarlos.</span>':e==='bloqueado'?'<b>Las notificaciones están bloqueadas</b><span>Permítelas para este sitio en la configuración del navegador y vuelve a cargar.</span>':'<b>Recibe en tu celular los avisos</b><span>Pagos por hacer y soportes por enviar, cada mañana.</span>';
+  const btn=e==='inactivo'?'<button class="btn pri" data-act="notifOn">Activar</button>':e==='activo'?'<button class="btn sm" data-act="notifOff">Desactivar</button>':'';
+  return `<div class="notif">${'<span>'+t+'</span>'}${btn}</div>`}
 function avisosHTML(admin){
   const A=avisos();if(!A.length)return '';const np=A.filter(a=>a.t==='pagar').length,ne=A.length-np;
   const row=a=>a.t==='pagar'?`<button class="avr" data-act="avPago" data-id="${esc(a.f.id)}"><i class="dot ${a.venc?'r':a.dias<=3?'y':''}"></i><span><b>${esc(a.f.proveedor)}</b><small>${esc(a.f.concepto||'')} · ${a.venc?'venció el '+fmtD(venceF(a.f)):a.dias===0?'vence hoy':'vence en '+a.dias+' día'+(a.dias>1?'s':'')}</small></span><em>${$$(saldoF(a.f))}</em></button>`
@@ -730,13 +739,13 @@ function vRegistro(){
   const it=D().owners.map(o=>{const a=allocO(o.key);return{o,a,r:mesDe(o,a,m)}});
   const tot=sum(it,x=>x.r.debia),fal=sum(it,x=>x.r.falta),pg=sum(it,x=>x.r.pago),pct=tot?Math.min(100,Math.round((tot-fal)/tot*100)):0;
   const nF=it.filter(x=>x.r.est==='pend'||x.r.est==='abono').length,nP=it.filter(x=>x.r.est==='ok').length;
-  return `<div class="reg">${avisosHTML(false)}
+  return `<div class="reg">${notifHTML(false)}${avisosHTML(false)}
   <div class="vmes"><button type="button" class="iconbtn" data-act="vmes" data-m="${addM(m,-1)}" ${m<=first?'disabled':''} aria-label="Mes anterior">‹</button><b>${mName(m)}</b><button type="button" class="iconbtn" data-act="vmes" data-m="${addM(m,1)}" ${m>=cur?'disabled':''} aria-label="Mes siguiente">›</button></div>
   <div class="vres"><div><span>Debían</span><b>${$$(tot)}</b></div><div><span>Pagaron</span><b class="pos">${$$(tot-fal)}</b></div><div><span>Falta</span><b class="${fal>0?'neg':''}">${$$(fal)}</b></div><i class="vbar"><i style="width:${pct}%"></i></i></div>
   ${!tot?'<p class="note" style="margin:-4px 0 10px">Las cuotas de '+mName(m).toLowerCase()+' todavía no están causadas.</p>':''}
   <div class="regq"><input id="regq" type="search" placeholder="Busca el propietario o el apartamento" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar propietario"></div>`+
   subt('reg',[['falta','Faltan',nF],['ok','Pagaron',nP],['todos','Todos',it.length]],'falta')+'<div id="reglist"></div>'+
-  `<button class="caja" data-act="cajaV" style="margin-top:14px"><span><span class="k">Dinero que debe haber en la cuenta hoy</span><b>${$$(hc)}</b></span><span class="go">›</span><span class="m">${MES[+m.slice(5)-1]}: entró <span class="pi">${$$(rm.ing)}</span> · salió <span class="po">${$$(rm.eg)}</span></span></button>
+  `<button class="caja" data-act="cajaV" style="margin-top:14px"><span><span class="k">${m===cur?'Dinero que debe haber en la cuenta hoy':'Saldo al cierre de '+mName(m).toLowerCase()}</span><b>${$$(m===cur?hc:cajaAntes(m)+rm.ing-rm.eg)}</b></span><span class="go">›</span><span class="m">Empezó con ${$$(cajaAntes(m))} · entró <span class="pi">${$$(rm.ing)}</span> · salió <span class="po">${$$(rm.eg)}</span></span></button>
   <div class="regact"><button class="btn out big" data-act="gastoV">Pago a proveedor</button><button class="btn big" data-act="cajaV">Ver caja</button></div></div>`;
 }
 function regList(){
@@ -991,7 +1000,7 @@ async function dlInforme(fmt){const R=rep(S.mes),ta=document.getElementById('con
   try{const data=fmt==='pdf'?await pdfInforme(R):fmt==='docx'?await docxInforme(R):await xlsxInforme(R);await bajar(name+'.'+fmt,data)}catch(e){toast('No se pudo crear el informe: '+(e.message||e))}}
 
 /* ---------- events ---------- */
-const NOCLOSE=new Set(['vmes','respaldo','sub','more','paquete','pdfGeneral','causar','mes','irMes','filtro','dlInf','conclSave','conclAuto']);
+const NOCLOSE=new Set(['notifOn','notifOff','vmes','respaldo','sub','more','paquete','pdfGeneral','causar','mes','irMes','filtro','dlInf','conclSave','conclAuto']);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,k=b.dataset.k;
   if(!NOCLOSE.has(a))closeForm();
   if(a==='mes'){S.mes=addM(S.mes,+b.dataset.n);S.lim={};render()}
@@ -1012,8 +1021,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='avSop'){const it=fijosCfg().items.find(x=>x.id===id);if(it){if(isReg())openGasto(null,{clase:'pago',proveedor:it.proveedor,concepto:it.concepto+' '+mName(b.dataset.m).toLowerCase(),completo:true});else formMov('egreso',null,{proveedor:it.proveedor,concepto:it.concepto+' '+mName(b.dataset.m).toLowerCase(),categoria:it.categoria,valor:it.valor,fecha:fFecha(it,b.dataset.m)})}}
   else if(a==='editFijo')formFijo(fijosCfg().items.find(x=>x.id===id));
   else if(a==='nuevoFijo')formFijo();
+  else if(a==='notifOn'&&window.VB){b.disabled=true;b.textContent='Activando…';VB.push.activar().then(e=>{S.notif=e;toast('Avisos activados en este celular');render()}).catch(er=>{toast('No se pudo activar: '+(er.message||er));S.notif=null;render()})}
+  else if(a==='notifOff'&&window.VB){VB.push.desactivar().then(()=>{S.notif='inactivo';toast('Avisos desactivados en este equipo');render()}).catch(er=>toast('No se pudo: '+(er.message||er)))}
   else if(a==='regM'){const m=regMes(),o=ownerOf(k),r=o&&mesDe(o,allocO(k),m),cur=hoy().slice(0,7);openOwner(k,'pago',{fecha:m===cur?hoy():(m+'-10'<hoy()?m+'-10':hoy()),valor:r&&r.falta>0?r.falta:(o?o.cuota:0),mes:m})}
-  else if(a==='cajaV')openCaja();
+  else if(a==='cajaV')openCaja(isReg()?regMes():null);
   else if(a==='pagarF'){const f=S.facturas.find(x=>x.id===id);formMov('egreso',null,{factura:id,valor:saldoF(f),concepto:f.concepto,proveedor:f.proveedor,categoria:CAT_E.includes(f.categoria)?f.categoria:CAT_E[0],fecha:hoy()})}
   else if(a==='nuevaF')formFactura();
   else if(a==='verF')formFactura(S.facturas.find(x=>x.id===id));
